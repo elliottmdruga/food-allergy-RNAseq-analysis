@@ -20,8 +20,8 @@ This will be used to generate the metadata file for downstream use.
 counts_cutoff:
 An integer indicating the cutoff for filtering out low-expression genes. Optional; the default is 10.
 
-OUTPUT FORMAT:
 
+OUTPUT FORMAT:
 raw_counts_preprocessed.tsv:
 Output counts file with adjusted format appropriate for downstream use in the analysis.py script.
 

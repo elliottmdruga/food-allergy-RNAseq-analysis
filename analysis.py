@@ -1,6 +1,18 @@
 """
-Analysis pipeline following RNAseq quantification with nf-core
-Should work with any usual output from the star-salmon pipeline
+This is an analysis pipeline for transcriptomic data from nf-core RNAseq pipeline.
+This script should work with any standard output from the star-salmon pipeline. Any number of
+sample groups can be provided, and pairwise contrasts between all pairs of groups will be used
+for analysis.
+
+INPUT FORMAT:
+python analysis.py [counts.tsv] [metadata.csv] [gene_id_name_table.csv] [/output/directory]
+
+counts.tsv, metadata.tsv, gene_id_name_table.tsv:
+All outputs from the preprocess_nfcore_counts.py script. counts.tsv contains gene counts
+in the format expected by PyDeseq2, metadata.tsv contains study metadata (groups to be compared),
+and gene_id_name_table.csv maps gene IDs to gene names.
+
+The script will output a variety of visualizations to the specified directory.
 """
 
 # Imports
@@ -14,10 +26,6 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
-
-
-# want matplotlib for volcano plots
-# want seaborn clustermap for heatmaps
 
 """----------INPUT PROCESSING----------"""
 
@@ -75,7 +83,7 @@ scatter = plt.scatter(counts_pca_output[:, 0], counts_pca_output[:, 1], c=[0,0,0
 plt.show()
 
 """----------ANALYSIS----------"""
-"""
+
 # Create deseq dataset from counts and metadata
 # Using group study design - no other significant varaibles to consider
 # Maybe make this more variable based on input?
@@ -84,7 +92,7 @@ dds.deseq2()
 stats = DeseqStats(dds, contrast=["group", "FA_NA", "FA_PN"])
 stats.summary()
 res = stats.results_df
-"""
+
 """----------VISUALIZATION----------"""
 
 #sns.clustermap(counts)
