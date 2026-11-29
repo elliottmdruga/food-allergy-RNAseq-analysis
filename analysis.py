@@ -84,7 +84,7 @@ except FileNotFoundError:
 """----------PCA PLOT----------"""
 
 # From metadata table, get unique integer groups IDs and a list of unique groups
-# This will be useful for various labeling steps
+# This will be useful for various steps
 group_ids, unique_groups = pd.factorize(meta['group'])
 
 # Scale the raw counts data for PCA analysis
@@ -97,7 +97,7 @@ var_ratio = pca.explained_variance_ratio_
 # Generate a plot for our results
 fig, ax = plt.subplots()
 # Plot the first two PCs on a scatter plot, colored by sample group
-scatter = ax.scatter(counts_pca_output[:,0], counts_pca_output[:,1], c=group_ids, cmap='Set1')
+scatter = ax.scatter(counts_pca_output[:,0], counts_pca_output[:,1], c=group_ids, cmap='Set2')
 # Set the explained variance for each PC as axis labels
 ax.set_xlabel(f"PC1 ({var_ratio[0]:.1%} variance)")
 ax.set_ylabel(f"PC2 ({var_ratio[1]:.1%} variance)")
@@ -109,14 +109,51 @@ plt.show()
 """----------ANALYSIS----------"""
 
 # Generates all possible pairwise combinations of conditions to be used for DEA and GSEA
-pairs = list(combinations(list(unique_groups), 2))
+group_pairs = list(combinations(list(unique_groups), 2))
 
-
+# Create the Deseq dataset and fit with Deseq2
 dds = DeseqDataSet(counts=counts, metadata=meta, design="~ group")
 dds.deseq2()
-stats = DeseqStats(dds, contrast=["group", "FA", "NFA"])
-stats.summary()
-res = stats.results_df
+
+# Generate visualizations for each pairwise contrast in our study design
+for group_pair in group_pairs:
+    group1, group2 = group_pair
+    stats = DeseqStats(dds, contrast=["group", group1, group2])
+    stats.summary()
+    res = stats.results_df
+
+    # Get top 25 genes sorted by p-value
+    top_genes = res.dropna(subset=["padj"]).sort_values("padj").head(25).index
+
+    # Get normalized counts and log2 transform them
+    norm_counts = pd.DataFrame(dds.layers["normed_counts"], index=dds.obs_names, columns=dds.var_names)
+    transformed_counts = np.log2(norm_counts[top_genes] + 1).T
+
+    # Reindex the results with gene symbols instead of IDs, using our mapping table
+    symbols = gene_id_name_mapping["gene_name"].reindex(transformed_counts.index)
+    transformed_counts.index = symbols.values
+
+    # Map unique sample groups in dds to colors
+    sample_colors = dds.obs["group"].map(
+        dict(zip(dds.obs["group"].unique(), sns.color_palette("Set2")))
+    )
+
+    # Generate the clustermap
+    cluster = sns.clustermap(
+        transformed_counts,
+        z_score=0,
+        cmap="vlag",
+        center=0,
+        col_colors=sample_colors,
+        yticklabels=True,
+        xticklabels=True,
+    )
+
+    # Set clustermap axis labels and title
+    cluster.ax_heatmap.set_ylabel("Genes")
+    cluster.ax_heatmap.set_xlabel("Samples")
+    cluster.ax_heatmap.set_title(f"Top 25 Differentially Expressed Genes between {group1} and {group2}", x=0.5, y=1)
+    plt.show()
 
 
 """----------VISUALIZATION----------"""
@@ -131,4 +168,3 @@ volcano plot (per contrast)
 enrichment analysis bar plot (per contrast)
 
 """
-
