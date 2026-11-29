@@ -29,9 +29,7 @@ metadata.csv:
 CSV file containing sample-group mappings according to the user-provided group assignments.
 """
 
-
 import sys
-import numpy as np
 import pandas as pd
 
 """----------INPUT PROCESSING----------"""
@@ -77,7 +75,7 @@ except FileNotFoundError:
     print(usage_message)
     sys.exit()
 
-# Read metadata file into a dataframe
+# Read group assignments from filename
 try:
     with open(groups_file, 'r') as f:
         groups = f.readlines()
@@ -111,13 +109,21 @@ counts = counts.loc[:, ~counts.columns.duplicated()].copy()
 
 """----------GENERATE METADATA FILE----------"""
 
-# print counts index column
+# Create dataframe
 meta = pd.DataFrame()
+# Set index to be same as counts index
 meta.index = counts.index
+# Get list of groups from data read from file
 groups = groups[0].split()
+# Create group column in df from list
 meta['group'] = groups
+
+"""----------SCRIPT OUTPUT----------"""
 
 meta.to_csv("metadata.csv")
 counts_file_ext_removed = counts_file.replace(".tsv", "")
 counts.to_csv(counts_file_ext_removed + "_preprocessed.tsv", sep="\t")
+
+print("Successfully processed raw counts file.")
+print(f"Generated metadata.csv and {counts_file_ext_removed}_preprocessed.tsv")
 
