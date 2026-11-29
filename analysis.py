@@ -26,6 +26,7 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
+from itertools import combinations
 
 """----------INPUT PROCESSING----------"""
 
@@ -106,27 +107,24 @@ ax.legend(handles=scatter.legend_elements()[0], labels=list(unique_groups), titl
 plt.show()
 
 """----------ANALYSIS----------"""
-"""
-# Create deseq dataset from counts and metadata
-# Using group study design - no other significant varaibles to consider
-# Maybe make this more variable based on input?
+
+# Generates all possible pairwise combinations of conditions to be used for DEA and GSEA
+pairs = list(combinations(list(unique_groups), 2))
+
+
 dds = DeseqDataSet(counts=counts, metadata=meta, design="~ group")
 dds.deseq2()
 stats = DeseqStats(dds, contrast=["group", "FA", "NFA"])
 stats.summary()
 res = stats.results_df
-"""
-"""----------VISUALIZATION----------"""
 
+
+"""----------VISUALIZATION----------"""
 #sns.clustermap(counts)
 #plt.show()
-
 """
-workflow
-
 create deseq2 dataset
 rlog transform data
-pca plot (all genes)
 
 heatmap of most differentially expressed genes (per contrast)
 volcano plot (per contrast)
