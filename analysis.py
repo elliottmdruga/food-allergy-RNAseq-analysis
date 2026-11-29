@@ -49,7 +49,7 @@ metadata_file = sys.argv[2]
 count_cutoff = 10
 # Whether to save results and the file path
 save_results = False
-output_path = "../"
+output_path = "/"
 
 # Read counts file into a dataframe
 try:
@@ -88,10 +88,31 @@ counts = counts.T
 # Rename index column
 counts.index.name = 'sample'
 
+# Remove duplicate columns
+counts = counts.loc[:, ~counts.columns.duplicated()].copy()
+
 # Ensure index column is the same for both counts and metadata
 meta = meta.loc[counts.index]
 
-sns.clustermap(counts)
+
+print(meta.head())
+
+
+
+#sns.clustermap(counts)
+#plt.show()
+
+"""PCA PLOT"""
+
+counts_pca_scaled = StandardScaler().fit_transform(counts)
+pca = PCA()
+counts_pca_output = pca.fit_transform(counts_pca_scaled)
+
+print(counts_pca_output)
+print(meta)
+
+plt.figure(figsize=(8, 6))
+scatter = plt.scatter(counts_pca_output[:, 0], counts_pca_output[:, 1], c=[0,0,0,1,1,1,1,1,1], cmap="viridis", alpha=0.8)
 plt.show()
 
 """----------ANALYSIS----------"""
@@ -106,4 +127,22 @@ stats.summary()
 res = stats.results_df
 """
 """----------VISUALIZATION----------"""
+
+
+"""
+workflow
+
+format data
+create deseq2 dataset
+rlog transform data
+sample distance heatmap
+pca plot
+
+heatmap of most differentially expressed genes
+smear plot
+volcano plot
+
+enrichment analysis bar plot
+
+"""
 
