@@ -10,7 +10,9 @@ python preprocess_nfcore_counts.py [raw_counts.tsv] [sample_groups_list.txt] [co
 
 raw_counts.tsv:
 TSV file containing gene counts for each sample. This script expects the standard output format
-from salmon-star, run using the nf-core pipeline.
+from salmon-star, run using the nf-core pipeline. The first column should contain gene IDs,
+the second column gene names, and each subsequent column represents a sample, with the sample
+ID as the header.
 
 sample_groups_list.txt:
 A plaintext file containing a list of group labels for each sample in the raw counts file, separated
