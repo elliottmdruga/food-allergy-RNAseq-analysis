@@ -25,7 +25,7 @@ from sklearn.preprocessing import StandardScaler
 help_strings = ["h", "help", "-h", "-help", "--h", "--help"]
 overview_message = ("Script for producing downstream analyses of RNAseq data processed by nf-core"
                     " RNAseq pipeline with star-salmon. Generates a variety of visualizations.")
-usage_message = "USAGE: python analysis.py [counts tsv file] [metadata tsv file] [config file]"
+usage_message = "USAGE: python analysis.py [counts.tsv] [metadata.csv] [config]"
 
 # Check if the first argument provided is a help string, print usage if so
 if len(sys.argv) > 1 and sys.argv[1] in help_strings:
@@ -42,14 +42,6 @@ if len(sys.argv) < 3:
 # Read filenames for counts and metadata files from arguments
 counts_file = sys.argv[1]
 metadata_file = sys.argv[2]
-
-#TODO - make these optional arguments to the program
-
-# Low-expression cutoff for filtering out genes
-count_cutoff = 10
-# Whether to save results and the file path
-save_results = False
-output_path = "/"
 
 # Read counts file into a dataframe
 try:
@@ -69,40 +61,7 @@ except FileNotFoundError:
     print(usage_message)
     sys.exit()
 
-"""----------FILTERING AND PREPROCESSING----------"""
-
-# Get rid of gene_id column - not needed
-counts = counts.drop(columns=["gene_id"])
-
-# Set gene_id and gene_name as index columns
-counts = counts.set_index(['gene_name'])
-
-# Convert raw counts to integers for analysis in Deseq2
-counts = counts.round().astype(int)
-
-# Filter out low-count genes according to cutoff
-counts = counts.loc[counts.sum(axis=1) >= count_cutoff, :]
-
-# Transpose counts matrix for use in Deseq2
-counts = counts.T
-# Rename index column
-counts.index.name = 'sample'
-
-# Remove duplicate columns
-counts = counts.loc[:, ~counts.columns.duplicated()].copy()
-
-# Ensure index column is the same for both counts and metadata
-meta = meta.loc[counts.index]
-
-
-print(meta.head())
-
-
-
-#sns.clustermap(counts)
-#plt.show()
-
-"""PCA PLOT"""
+"""----------PCA PLOT----------"""
 
 counts_pca_scaled = StandardScaler().fit_transform(counts)
 pca = PCA()
@@ -128,11 +87,12 @@ res = stats.results_df
 """
 """----------VISUALIZATION----------"""
 
+#sns.clustermap(counts)
+#plt.show()
 
 """
 workflow
 
-format data
 create deseq2 dataset
 rlog transform data
 sample distance heatmap

@@ -27,6 +27,9 @@ Output counts file with adjusted format appropriate for downstream use in the an
 
 metadata.csv:
 CSV file containing sample-group mappings according to the user-provided group assignments.
+
+gene_id_name_table.csv:
+CSV file which maps gene_ids to gene names. Needed for labeling charts in the analysis.py script.
 """
 
 import sys
@@ -87,11 +90,16 @@ except FileNotFoundError:
 
 """----------FILTERING AND PREPROCESSING----------"""
 
-# Get rid of gene_id column - not needed
-counts = counts.drop(columns=["gene_id"])
 
 # Set gene_id and gene_name as index columns
-counts = counts.set_index(['gene_name'])
+counts = counts.set_index(['gene_id'])
+
+# Create separate mapping table between gene IDs and gene names
+gene_id_table = counts['gene_name']
+gene_id_table.index = counts.index
+
+# Get rid of gene_id column - not needed
+counts = counts.drop(columns=["gene_name"])
 
 # Convert raw counts to integers for analysis in Deseq2
 counts = counts.round().astype(int)
@@ -104,7 +112,7 @@ counts = counts.T
 # Rename index column
 counts.index.name = 'sample'
 
-# Remove duplicate columns
+# Remove duplicate columns (IDs should be unique but just in case)
 counts = counts.loc[:, ~counts.columns.duplicated()].copy()
 
 """----------GENERATE METADATA FILE----------"""
@@ -123,7 +131,9 @@ meta['group'] = groups
 meta.to_csv("metadata.csv")
 counts_file_ext_removed = counts_file.replace(".tsv", "")
 counts.to_csv(counts_file_ext_removed + "_preprocessed.tsv", sep="\t")
+gene_id_table.to_csv("gene_id_name_table.csv")
 
 print("Successfully processed raw counts file.")
-print(f"Generated metadata.csv and {counts_file_ext_removed}_preprocessed.tsv")
+print("Generated the following files:")
+print(f"metadata.csv\n{counts_file_ext_removed}_preprocessed.tsv\ngene_id_name_table.csv")
 
