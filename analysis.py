@@ -23,12 +23,16 @@ from pydeseq2.dds import DeseqDataSet
 from pydeseq2.ds import DeseqStats
 import gseapy as gp
 import seaborn as sns
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 from itertools import combinations
+from pathlib import Path
 
 """----------INPUT PROCESSING----------"""
+print("Processing files...")
 
 # Arguments that will print the overview and usage message, and those messages
 help_strings = ["h", "help", "-h", "-help", "--h", "--help"]
@@ -81,7 +85,13 @@ except FileNotFoundError:
     print(usage_message)
     sys.exit()
 
+# Create output directories
+Path(f"{output_dir}/heatmap").mkdir(parents=True, exist_ok=True)
+Path(f"{output_dir}/volcano").mkdir(parents=True, exist_ok=True)
+Path(f"{output_dir}/enrichment").mkdir(parents=True, exist_ok=True)
+
 """----------PCA PLOT----------"""
+print("Generating dataset-wide PCA visualization...")
 
 # From metadata table, get unique integer groups IDs and a list of unique groups
 # This will be useful for various steps
@@ -104,25 +114,32 @@ ax.set_ylabel(f"PC2 ({var_ratio[1]:.1%} variance)")
 ax.set_title("2D PCA Projection")
 # Create a legend with sample group labels
 ax.legend(handles=scatter.legend_elements()[0], labels=list(unique_groups), title="Sample Group")
-plt.show()
+
+# Save figure and close
+fig.savefig(f"{output_dir}/pca_scatter.png")
+plt.close(fig)
 
 """----------ANALYSIS----------"""
-
 # Generates all possible pairwise combinations of conditions to be used for DEA and GSEA
 group_pairs = list(combinations(list(unique_groups), 2))
 
 # Create the Deseq dataset and fit with Deseq2
+print("Running Deseq2 on dataset...")
 dds = DeseqDataSet(counts=counts, metadata=meta, design="~ group")
 dds.deseq2()
+print("Deseq2 successfully executed!")
 
 # Generate visualizations for each pairwise contrast in our study design
+print("Beginning pairwise group analysis...")
 for group_pair in group_pairs:
     group1, group2 = group_pair
+    print(f"Analyzing {group1} vs {group2}...")
     stats = DeseqStats(dds, contrast=["group", group1, group2])
     stats.summary()
     res = stats.results_df
 
     """BEGIN HEATMAP CODE"""
+    print("Generating heatmap...")
 
     # Get top 25 genes sorted by p-value
     top_genes = res.dropna(subset=["padj"]).sort_values("padj").head(25).index
@@ -155,9 +172,13 @@ for group_pair in group_pairs:
     cluster.ax_heatmap.set_ylabel("Genes")
     cluster.ax_heatmap.set_xlabel("Samples")
     cluster.ax_heatmap.set_title(f"Top 25 Differentially Expressed Genes between {group1} and {group2}", x=0.5, y=1)
-    plt.show()
+
+    # Save figure and close
+    cluster.figure.savefig(f"{output_dir}/heatmap/{group1}_{group2}_heatmap.png")
+    plt.close(cluster.figure)
 
     """BEGIN VOLCANO PLOT CODE"""
+    print("Generating volcano plot...")
 
     # Get copy of results, make sure there are no NA values
     volc = res.dropna(subset=["padj", "log2FoldChange"])
@@ -198,8 +219,7 @@ for group_pair in group_pairs:
     volc.index = symbols.values
 
     # Get only the genes that are upregulated or downregulated
-    # Limit to only the ten most significant genes to avoid overcrowding the plot
-    significant_genes = volc[volc["category"] != "Not Significant"].nsmallest(10, "padj")
+    significant_genes = volc[volc["category"] != "Not Significant"]
 
     # Plot the symbol for each significant gene on the volcano plot
     for symbol, row in significant_genes.iterrows():
@@ -209,8 +229,36 @@ for group_pair in group_pairs:
     # Set axis labels and title, show the plot
     ax.set_xlabel("log2 Fold Change")
     ax.set_ylabel("-log10 Adjusted p-value")
-    ax.set_title(f"{group1} vs {group2}")
+    ax.set_title(f"{group1} vs {group2} Volcano Plot")
     ax.legend()
-    plt.show()
+
+    # Save figure and close
+    fig.savefig(f"./{output_dir}/volcano/{group1}_{group2}_volcano.png")
+    plt.close(fig)
 
     """BEGIN GSEA CODE"""
+    print("Generating enrichment barplot...")
+
+    # Define list of significant genes and background genes for enrichr
+    sig_gene_list = list(significant_genes.index)
+    background_genes = list(volc.index)
+
+    # Run enrichment (over-representation) analysis using enrichr
+    enr = gp.enrichr(
+        gene_list=sig_gene_list,
+        gene_sets=["GO_Biological_Process_2023", "KEGG_2021_Human"],
+        organism="human",  # 'mouse', 'yeast', etc.
+        background=background_genes,
+        outdir=None,  # set a path to save results
+        no_plot=True,
+        cutoff=0.05,  # only affects plotting/filtering of output files
+    )
+
+    # Create barplot to visualize enrichment results
+    ax = gp.barplot(enr.results, column="Adjusted P-value", top_term=15, title=f"Enriched Gene Sets DEGs, {group1} vs {group2}")
+
+    # Save figure and close
+    ax.figure.savefig(f"./{output_dir}/enrichment/{group1}_{group2}_barplot.png")
+    plt.close(ax.figure)
+
+print("Analysis script finished!")
