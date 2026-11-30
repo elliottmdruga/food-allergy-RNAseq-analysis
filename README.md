@@ -4,7 +4,7 @@ This repository contains the code for my RNA Sequencing data analysis of individ
 
 ## Data Source
 
-Data for this project originated from the study "Immuno-epigenomic analysis identifies attenuated interferon responses in naïve CD4 T cells of adolescents with peanut and multi-food allergy", published in Pediatric Allergy and Immunology in 2022. The study can be found with PMID 36433861. The experimental data used for my own analyses originated from the study's GEO repository with accession GSE189149. The SRA runs used for my analysis can be found in SRA_acc_list.txt.
+Data for this project originated from the study "Immuno-epigenomic analysis identifies attenuated interferon responses in naïve CD4 T cells of adolescents with peanut and multi-food allergy", published in Pediatric Allergy and Immunology in 2022. The study can be found with PMID 36433861. The experimental data used for my own analyses originated from the study's GEO repository with accession GSE189149. The SRA runs used for my analysis can be found in SRA_acc_list.txt in the nf-core directory.
 
 ## Quick Usage Guide
 
@@ -20,7 +20,7 @@ This script will output a preprocessed counts file, a metadata file, and a gene 
 
 `python analysis.py [counts.tsv] [metadata.csv] [gene_id_name_table.csv] [/output/directory] [significance threshold] [control group]`
 
-Deseq2 results and visualizations can now be found in the specified output directory.
+Deseq2 results and visualizations can now be found in the specified output directory. Sample inputs to both scripts can be found in the relevant folders.
 
 ## RNAseq Pipeline
 
