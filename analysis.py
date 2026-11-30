@@ -122,6 +122,8 @@ for group_pair in group_pairs:
     stats.summary()
     res = stats.results_df
 
+    """BEGIN HEATMAP CODE"""
+
     # Get top 25 genes sorted by p-value
     top_genes = res.dropna(subset=["padj"]).sort_values("padj").head(25).index
 
@@ -155,16 +157,60 @@ for group_pair in group_pairs:
     cluster.ax_heatmap.set_title(f"Top 25 Differentially Expressed Genes between {group1} and {group2}", x=0.5, y=1)
     plt.show()
 
+    """BEGIN VOLCANO PLOT CODE"""
 
-"""----------VISUALIZATION----------"""
-#sns.clustermap(counts)
-#plt.show()
-"""
-create deseq2 dataset
-rlog transform data
+    # Get copy of results, make sure there are no NA values
+    volc = res.dropna(subset=["padj", "log2FoldChange"])
 
-heatmap of most differentially expressed genes (per contrast)
-volcano plot (per contrast)
-enrichment analysis bar plot (per contrast)
+    # Thresholds
+    padj_cut = 0.5
+    lfc_cut = 1.0
 
-"""
+    # -log10 transform the p-values for visualization
+    volc["neg_log10_padj"] = -np.log10(res["padj"].clip(lower=1e-300))
+
+    # Assign a category to each gene based on defined thresholds
+    volc["category"] = "Not Significant"
+    volc.loc[(volc["padj"] < padj_cut) & (volc["log2FoldChange"] >= lfc_cut), "category"] = "Upregulated"
+    volc.loc[(volc["padj"] < padj_cut) & (volc["log2FoldChange"] <= -lfc_cut), "category"] = "Downregulated"
+
+    # Color upregulated genes red, downregulated genes blue, nonsignificant gray
+    colors = {"Not Significant": "lightgrey", "Upregulated": "firebrick", "Downregulated": "royalblue"}
+
+    # Create subplot
+    fig, ax = plt.subplots()
+    # Loop over the three categories
+    for cat, color in colors.items():
+        # Get subset of data in the current category
+        sub = volc[volc["category"] == cat]
+        # Plot current category on the volcano plot, create corresponding label including number
+        # of genes in this category (len(sub))
+        ax.scatter(sub["log2FoldChange"], sub["neg_log10_padj"],
+                   s=10, c=color, alpha=0.7, label=f"{cat} ({len(sub)})", edgecolor="none")
+
+    # Threshold lines - one at the p-value cutoff, and one at each of the pos and neg fold-change cutoffs
+    ax.axhline(-np.log10(padj_cut), ls="--", c="black", lw=0.7)
+    ax.axvline(lfc_cut, ls="--", c="black", lw=0.7)
+    ax.axvline(-lfc_cut, ls="--", c="black", lw=0.7)
+
+    # Reindex the results with gene symbols instead of IDs, using our mapping table
+    symbols = gene_id_name_mapping["gene_name"].reindex(volc.index)
+    volc.index = symbols.values
+
+    # Get only the genes that are upregulated or downregulated
+    # Limit to only the ten most significant genes to avoid overcrowding the plot
+    significant_genes = volc[volc["category"] != "Not Significant"].nsmallest(10, "padj")
+
+    # Plot the symbol for each significant gene on the volcano plot
+    for symbol, row in significant_genes.iterrows():
+        ax.annotate(symbol, (row["log2FoldChange"], row["neg_log10_padj"]),
+                    fontsize=6)
+
+    # Set axis labels and title, show the plot
+    ax.set_xlabel("log2 Fold Change")
+    ax.set_ylabel("-log10 Adjusted p-value")
+    ax.set_title(f"{group1} vs {group2}")
+    ax.legend()
+    plt.show()
+
+    """BEGIN GSEA CODE"""
