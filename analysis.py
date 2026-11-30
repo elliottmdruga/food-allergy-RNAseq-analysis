@@ -5,12 +5,20 @@ sample groups can be provided, and pairwise contrasts between all pairs of group
 for analysis.
 
 INPUT FORMAT:
-python analysis.py [counts.tsv] [metadata.csv] [gene_id_name_table.csv] [/output/directory]
+python analysis.py [counts.tsv] [metadata.csv] [gene_id_name_table.csv] [/output/directory] [significance threshold] [control group]
 
 counts.tsv, metadata.tsv, gene_id_name_table.tsv:
 All outputs from the preprocess_nfcore_counts.py script. counts.tsv contains gene counts
 in the format expected by PyDeseq2, metadata.tsv contains study metadata (groups to be compared),
 and gene_id_name_table.csv maps gene IDs to gene names.
+
+significance threshold:
+Float; the p-value threshold to be used for downstream analyses. Can be adjusted based on the study to
+find the most useful results - a study with less statistical power may need a higher threshold
+to get anything worthwhile.
+
+control group:
+The name of the control group. Needed for running Deseq2.
 
 The script will output a variety of visualizations to the specified directory.
 """
@@ -39,7 +47,7 @@ print("Processing files...")
 help_strings = ["h", "help", "-h", "-help", "--h", "--help"]
 overview_message = ("Script for producing downstream analyses of RNAseq data processed by nf-core"
                     " RNAseq pipeline with star-salmon. Generates a variety of visualizations.")
-usage_message = "USAGE: python analysis.py [counts.tsv] [metadata.csv] [gene_id_name_table.csv] [/output/directory]"
+usage_message = "USAGE: python analysis.py [counts.tsv] [metadata.csv] [gene_id_name_table.csv] [/output/directory] [significance threshold]"
 
 # Check if the first argument provided is a help string, print usage if so
 if len(sys.argv) > 1 and sys.argv[1] in help_strings:
@@ -48,7 +56,7 @@ if len(sys.argv) > 1 and sys.argv[1] in help_strings:
     sys.exit()
 
 # Check if enough arguments are provided, and print a message if not
-if len(sys.argv) < 5:
+if len(sys.argv) < 7:
     print("Insufficient arguments.")
     print(usage_message)
     sys.exit()
@@ -58,6 +66,8 @@ counts_file = sys.argv[1]
 metadata_file = sys.argv[2]
 id_mapping_file = sys.argv[3]
 output_dir = sys.argv[4]
+significance_threshold = float(sys.argv[5])
+control_group = sys.argv[6]
 
 # Read counts file into a dataframe
 try:
@@ -118,7 +128,7 @@ ax.set_title("2D PCA Projection")
 ax.legend(handles=scatter.legend_elements()[0], labels=list(unique_groups), title="Sample Group")
 
 # Save figure and close
-fig.savefig(f"{output_dir}/pca_scatter.png")
+fig.savefig(f"{output_dir}/pca_scatter.png", dpi=450, bbox_inches='tight')
 plt.close(fig)
 
 """----------ANALYSIS----------"""
@@ -135,6 +145,11 @@ print("Deseq2 successfully executed!")
 print("Beginning pairwise group analysis...")
 for group_pair in group_pairs:
     group1, group2 = group_pair
+
+    # Swap groups if needed to the control group is in the right positon for Deseq2
+    if group1 == control_group:
+        group1, group2 = group2, group1
+
     print(f"Analyzing {group1} vs {group2}...")
     stats = DeseqStats(dds, contrast=["group", group1, group2])
     stats.summary()
@@ -177,7 +192,7 @@ for group_pair in group_pairs:
     cluster.ax_heatmap.set_title(f"Top 25 Differentially Expressed Genes between {group1} and {group2}", x=0.5, y=1)
 
     # Save figure and close
-    cluster.figure.savefig(f"{output_dir}/heatmap/{group1}_{group2}_heatmap.png")
+    cluster.figure.savefig(f"{output_dir}/heatmap/{group1}_{group2}_heatmap.png", dpi=450, bbox_inches='tight')
     plt.close(cluster.figure)
 
     """BEGIN VOLCANO PLOT CODE"""
@@ -187,7 +202,7 @@ for group_pair in group_pairs:
     volc = res.dropna(subset=["padj", "log2FoldChange"])
 
     # Thresholds
-    padj_cut = 0.5
+    padj_cut = significance_threshold
     lfc_cut = 1.0
 
     # -log10 transform the p-values for visualization
@@ -236,7 +251,7 @@ for group_pair in group_pairs:
     ax.legend()
 
     # Save figure and close
-    fig.savefig(f"./{output_dir}/volcano/{group1}_{group2}_volcano.png")
+    fig.savefig(f"./{output_dir}/volcano/{group1}_{group2}_volcano.png", dpi=450, bbox_inches='tight')
     plt.close(fig)
 
     """BEGIN GSEA CODE"""
@@ -249,7 +264,7 @@ for group_pair in group_pairs:
     # Run enrichment (over-representation) analysis using enrichr
     enr = gp.enrichr(
         gene_list=sig_gene_list,
-        gene_sets=["GO_Biological_Process_2023", "KEGG_2021_Human"],
+        gene_sets=["GO_Biological_Process_2023"],
         organism="human",  # 'mouse', 'yeast', etc.
         background=background_genes,
         outdir=None,  # set a path to save results
@@ -258,10 +273,10 @@ for group_pair in group_pairs:
     )
 
     # Create barplot to visualize enrichment results
-    ax = gp.barplot(enr.results, column="Adjusted P-value", top_term=15, title=f"Enriched Gene Sets DEGs, {group1} vs {group2}")
+    ax = gp.barplot(enr.results, column="Adjusted P-value", top_term=15, title=f"Enriched Gene Sets for Diff. Expressed Genes, {group1} vs {group2}")
 
     # Save figure and close
-    ax.figure.savefig(f"./{output_dir}/enrichment/{group1}_{group2}_barplot.png")
+    ax.figure.savefig(f"./{output_dir}/enrichment/{group1}_{group2}_barplot.png", dpi=450, bbox_inches='tight')
     plt.close(ax.figure)
 
 print("Analysis script finished!")

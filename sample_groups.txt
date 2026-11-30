@@ -1,1 +1,1 @@
-NFA NFA NFA PFA PFA PFA MFA MFA MFA
+no_fa no_fa no_fa fa fa fa fa fa fa
