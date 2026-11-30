@@ -1,0 +1,9 @@
+{
+    "input": ".\/fastq_cache\/samplesheet.csv",
+    "outdir": "\/expanse\/lustre\/projects\/[PROJECT]\/[USER]\/pipeline_output",
+    "email": "your-email@here.com",
+    "fasta": "GRCh38.primary_assembly.genome.fa.gz",
+    "gtf": "gencode.v50.primary_assembly.annotation.gtf.gz",
+    "gencode": true,
+    "save_reference": true
+}
