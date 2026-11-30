@@ -26,7 +26,7 @@ Deseq2 results and visualizations can now be found in the specified output direc
 
 Raw fastq data from the study was processed using the nf-core RNAseq pipeline ver. 3.19.0. Star-salmon was used for quantification and alignment. Parameters for my run of the pipeline can be found in the nf-core folder. The pipeline was run using nextflow, singularity, and slurm on the SDSC computing server; particular parameters may vary based on the particular environment in which the pipeline is run.
 
-The main output of the pipeline, salmon-star counts, is found in raw_counts.tsv in this repository, and serves as the main input to the downstream analyses.
+The main output of the pipeline, salmon-star counts, is found in raw_counts.tsv in this repository, and serves as the main input to the downstream analyses. Additionally, the mutliqc report for my own run of the pipeline can be found in the nf-core directory.
 
 ## Downstream Analyses
 

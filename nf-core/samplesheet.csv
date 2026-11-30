@@ -1,0 +1,10 @@
+sample,fastq_1,fastq_2,strandedness,seq_platform
+NO_FA_1,./fastq_cache/SRR16976861_1.fastq.gz,./fastq_cache/SRR16976861_2.fastq.gz,auto,ILLUMINA
+NO_FA_2,./fastq_cache/SRR16976863_1.fastq.gz,./fastq_cache/SRR16976863_2.fastq.gz,auto,ILLUMINA
+NO_FA_3,./fastq_cache/SRR16976864_1.fastq.gz,./fastq_cache/SRR16976864_2.fastq.gz,auto,ILLUMINA
+PN_FA_1,./fastq_cache/SRR16976879_1.fastq.gz,./fastq_cache/SRR16976879_2.fastq.gz,auto,ILLUMINA
+PN_FA_2,./fastq_cache/SRR16976880_1.fastq.gz,./fastq_cache/SRR16976880_2.fastq.gz,auto,ILLUMINA
+PN_FA_3,./fastq_cache/SRR16976882_1.fastq.gz,./fastq_cache/SRR16976882_2.fastq.gz,auto,ILLUMINA
+PT_FA_1,./fastq_cache/SRR16976893_1.fastq.gz,./fastq_cache/SRR16976893_2.fastq.gz,auto,ILLUMINA
+PT_FA_2,./fastq_cache/SRR16976898_1.fastq.gz,./fastq_cache/SRR16976898_2.fastq.gz,auto,ILLUMINA
+PT_FA_3,./fastq_cache/SRR16976902_1.fastq.gz,./fastq_cache/SRR16976902_2.fastq.gz,auto,ILLUMINA
