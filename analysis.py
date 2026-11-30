@@ -24,6 +24,7 @@ from pydeseq2.ds import DeseqStats
 import gseapy as gp
 import seaborn as sns
 import matplotlib
+# Non-dynamic backend speeds up code and fixes some errors
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
@@ -89,6 +90,7 @@ except FileNotFoundError:
 Path(f"{output_dir}/heatmap").mkdir(parents=True, exist_ok=True)
 Path(f"{output_dir}/volcano").mkdir(parents=True, exist_ok=True)
 Path(f"{output_dir}/enrichment").mkdir(parents=True, exist_ok=True)
+Path(f"{output_dir}/deseq2").mkdir(parents=True, exist_ok=True)
 
 """----------PCA PLOT----------"""
 print("Generating dataset-wide PCA visualization...")
@@ -137,6 +139,7 @@ for group_pair in group_pairs:
     stats = DeseqStats(dds, contrast=["group", group1, group2])
     stats.summary()
     res = stats.results_df
+    res.to_csv(f"{output_dir}/deseq2/{group1}_{group2}_results.csv")
 
     """BEGIN HEATMAP CODE"""
     print("Generating heatmap...")
