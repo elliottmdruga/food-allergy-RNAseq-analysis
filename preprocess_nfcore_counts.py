@@ -16,8 +16,8 @@ ID as the header.
 
 sample_groups_list.txt:
 A plaintext file containing a list of group labels for each sample in the raw counts file, separated
-by spaces. Ensure that the groups are provided in the same order as the samples in the counts file.
-This will be used to generate the metadata file for downstream use.
+by commas. Ensure that the groups are provided in the same order as the samples in the counts file.
+This will be used to generate the metadata file for downstream use. This file should only be one line.
 
 counts_cutoff:
 An integer indicating the cutoff for filtering out low-expression genes. Optional; the default is 10.
@@ -124,7 +124,7 @@ meta = pd.DataFrame()
 # Set index to be same as counts index
 meta.index = counts.index
 # Get list of groups from data read from file
-groups = groups[0].split()
+groups = groups[0].split(",")
 # Create group column in df from list
 meta['group'] = groups
 
