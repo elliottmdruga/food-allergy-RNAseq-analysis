@@ -1,1 +1,1 @@
-no_fa no_fa no_fa fa fa fa fa fa fa
+no_food_allergy no_food_allergy no_food_allergy peanut_allergy peanut_allergy peanut_allergy mult_allergy mult_allergy mult_allergy
