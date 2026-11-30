@@ -119,7 +119,7 @@ var_ratio = pca.explained_variance_ratio_
 # Generate a plot for our results
 fig, ax = plt.subplots()
 # Plot the first two PCs on a scatter plot, colored by sample group
-scatter = ax.scatter(counts_pca_output[:,0], counts_pca_output[:,1], c=group_ids, cmap='Set2')
+scatter = ax.scatter(counts_pca_output[:,0], counts_pca_output[:,1], c=group_ids, cmap='Paired')
 # Set the explained variance for each PC as axis labels
 ax.set_xlabel(f"PC1 ({var_ratio[0]:.1%} variance)")
 ax.set_ylabel(f"PC2 ({var_ratio[1]:.1%} variance)")
@@ -264,12 +264,12 @@ for group_pair in group_pairs:
     # Run enrichment (over-representation) analysis using enrichr
     enr = gp.enrichr(
         gene_list=sig_gene_list,
-        gene_sets=["GO_Biological_Process_2023"],
-        organism="human",  # 'mouse', 'yeast', etc.
+        gene_sets=["GO_Biological_Process_2023"], # Same as original study
+        organism="human",
         background=background_genes,
-        outdir=None,  # set a path to save results
+        outdir=None,
         no_plot=True,
-        cutoff=0.05,  # only affects plotting/filtering of output files
+        cutoff=0.05,
     )
 
     # Create barplot to visualize enrichment results
