@@ -6,6 +6,22 @@ This repository contains the code for my RNA Sequencing data analysis of individ
 
 Data for this project originated from the study "Immuno-epigenomic analysis identifies attenuated interferon responses in naïve CD4 T cells of adolescents with peanut and multi-food allergy", published in Pediatric Allergy and Immunology in 2022. The study can be found with PMID 36433861. The experimental data used for my own analyses originated from the study's GEO repository with accession GSE189149. The SRA runs used for my analysis can be found in SRA_acc_list.txt.
 
+## Quick Usage Guide
+
+Run raw RNAseq fastq files through the nf-core RNAseq pipeline ver 3.19.0 using the script and configuration files found in the nf-core folder. Ensure that your nextflow environment is properly setup, and adjust parameters as needed for your own system. Make sure the .sh script is executable:
+
+`./run_nextflow_pipeline.sh`
+
+In your pipeline output, find salmon_merged_gene_counts.tsv. Create your own sample groups file to assign groups to your samples (more detailed instructions below and in the preprocessing script file). Run the preprocessing script:
+
+`python preprocess_nfcore_counts.py [raw_counts.tsv] [sample_groups_list.txt] [counts_cutoff]`
+
+This script will output a preprocessed counts file, a metadata file, and a gene ID mapping table. Pass these and additional parameters into the main analysis script:
+
+`python analysis.py [counts.tsv] [metadata.csv] [gene_id_name_table.csv] [/output/directory] [significance threshold] [control group]`
+
+Deseq2 results and visualizations can now be found in the specified output directory.
+
 ## RNAseq Pipeline
 
 Raw fastq data from the study was processed using the nf-core RNAseq pipeline ver. 3.19.0. Star-salmon was used for quantification and alignment. Parameters for my run of the pipeline can be found in the nf-core folder. The pipeline was run using nextflow, singularity, and slurm on the SDSC computing server; particular parameters may vary based on the particular environment in which the pipeline is run.
@@ -34,5 +50,10 @@ Outputs for my own data can be found in the output and output_3_groups directori
 
 A brief presentation exploring the background of the data I analyzed and discussing my findings can be found here:
 https://docs.google.com/presentation/d/1K3TQ64P-QVKT-0WshRjPQoV7uMcO03ilobY4F1lafiA/edit?usp=sharing
+
+## Repo Location
+
+This repo can be found here:
+https://github.com/elliottmdruga/food-allergy-RNAseq-analysis
 
 
