@@ -30,5 +30,9 @@ The main analysis is performed in analysis.py. Again, the particulars of usage o
 
 Outputs for my own data can be found in the output and output_3_groups directories. For the results in output, all food allergy samples were grouped together, while for the results in output_3_groups, food allergy samples were separated into peanut allergy and multiple allergy, resulting in three pairwise contrasts.
 
+## Exploration of Results
+
+A brief presentation exploring the background of the data I analyzed and discussing my findings can be found here:
+https://docs.google.com/presentation/d/1K3TQ64P-QVKT-0WshRjPQoV7uMcO03ilobY4F1lafiA/edit?usp=sharing
 
 
